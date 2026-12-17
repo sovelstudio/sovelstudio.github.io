@@ -1745,5 +1745,32 @@ request();
   draw();
 })();
 </script>
+
+<style>
+.bgm-btn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(42px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:9px;height:38px;padding:0 15px;border:1px solid rgba(201,169,110,.55);border-radius:999px;background:rgba(21,17,12,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#efe7d8;font:500 11px/1 system-ui,sans-serif;letter-spacing:.16em;cursor:pointer}
+.bgm-btn i{display:flex;align-items:flex-end;gap:2px;height:12px}
+.bgm-btn b{width:2px;height:4px;background:#c9a96e}
+.bgm-btn.on b{animation:bgmeq 1s ease-in-out infinite}
+.bgm-btn.on b:nth-child(2){animation-delay:-.35s}.bgm-btn.on b:nth-child(3){animation-delay:-.7s}
+@keyframes bgmeq{50%{height:12px}}
+@media (prefers-reduced-motion:reduce){.bgm-btn.on b{animation:none;height:10px}}
+.bgm-credit{position:relative;z-index:1;margin:0;padding:12px 16px 48px;text-align:center;background:#15110c;color:#9d9485;font:400 10px/1.6 system-ui,sans-serif}
+.bgm-credit a{color:inherit}
+</style>
+<p class="bgm-credit">Music: “Bossa Antigua” by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+<audio id="bgm" src="assets/audio/bossa-antigua.mp3" loop preload="none"></audio>
+<button class="bgm-btn" type="button" aria-pressed="false" aria-label="배경음악 켜기"><i aria-hidden="true"><b></b><b></b><b></b></i><span>BGM OFF</span></button>
+<script>
+(()=>{const a=document.getElementById('bgm'),b=document.querySelector('.bgm-btn'),t=b.querySelector('span');
+let want=false;const busy=new Set();
+const sync=()=>{if(want&&!busy.size&&!document.hidden){a.volume=.28;a.play().catch(()=>{want=false;paint()})}else a.pause();paint()};
+const paint=()=>{b.classList.toggle('on',want);b.setAttribute('aria-pressed',want);b.setAttribute('aria-label',want?'배경음악 끄기':'배경음악 켜기');t.textContent=want?'BGM ON':'BGM OFF'};
+b.addEventListener('click',()=>{want=!want;sync()});
+const check=e=>{const v=e.target;if(!(v instanceof HTMLVideoElement))return;
+ (!v.paused&&!v.ended&&!v.muted&&v.volume>0)?busy.add(v):busy.delete(v);sync()};
+['play','pause','ended','volumechange','emptied'].forEach(n=>document.addEventListener(n,check,true));
+setInterval(()=>{let c=false;busy.forEach(v=>{if(!v.isConnected||v.paused||v.muted){busy.delete(v);c=true}});if(c)sync()},600);
+document.addEventListener('visibilitychange',sync);})();
+</script>
 </body>
 </html>
